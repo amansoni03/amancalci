@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aman's Calculator</title>
+  <style>
+    :root{
+      --bg-1:#060608;
+      --bg-2:#0f1113;
+      --panel-1:linear-gradient(180deg,#1c1c1e 0%, #101214 100%);
+      --panel-2:linear-gradient(180deg,#2a2a2d 0%, #202226 100%);
+      --muted:#9aa0a6;
+      --text:#eef1f3;
+      --accent:#9fb8c8;
+      --glass: rgba(255,255,255,0.03);
+      --radius:18px;
+      --kbd-radius:10px;
+    }
+
+    body.light{
+      --bg-1:#f8f9fa;
+      --bg-2:#e9ecef;
+      --panel-1:linear-gradient(180deg,#ffffff 0%, #f1f3f5 100%);
+      --panel-2:linear-gradient(180deg,#f1f3f5 0%, #e9ecef 100%);
+      --muted:#6c757d;
+      --text:#212529;
+      --accent:#495057;
+      --glass: rgba(0,0,0,0.05);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{
+      display:grid;
+      place-items:center;
+      padding:28px;
+      background:
+        radial-gradient(800px 400px at 10% 10%, rgba(255,255,255,0.02), transparent 10%),
+        linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 100%);
+      color:var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .wrap{width:min(460px,96vw);}
+
+    .calc{
+      border-radius:22px;
+      background:var(--panel-1);
+      padding:14px;
+      box-shadow: 0 12px 40px rgba(3,6,10,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+      border:1px solid rgba(255,255,255,0.03);
+      overflow:hidden;
+      transition: background 0.3s ease;
+    }
+
+    .header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px;}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#111216 0,#1f2428 100%);
+      display:grid;place-items:center;border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      font-weight:700;color:var(--accent)
+    }
+    body.light .logo{background:linear-gradient(135deg,#dee2e6 0,#f8f9fa 100%);box-shadow:0 6px 18px rgba(0,0,0,0.1)}
+
+    .title{font-size:16px;letter-spacing:0.02em}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:-2px}
+
+    .toggle-btn{
+      cursor:pointer;
+      padding:6px 10px;
+      border-radius:8px;
+      background:var(--panel-2);
+      color:var(--text);
+      font-size:13px;
+      border: none;
+    }
+
+    .display{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:18px 18px 14px;border-radius:12px;margin:8px 14px 16px;font-variant-numeric:tabular-nums;
+      box-shadow: inset 0 -8px 30px rgba(0,0,0,0.6);
+    }
+    .history{color:var(--muted);font-size:13px;text-align:right;min-height:18px}
+    .result{font-size:clamp(30px,6vw,48px);text-align:right;font-weight:600}
+
+    .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 14px 18px}
+
+    button{
+      border:0;padding:14px;border-radius:12px;font-size:18px;font-weight:600;cursor:pointer;color:var(--text);
+      background:var(--panel-2);box-shadow: 0 6px 14px rgba(2,6,10,0.6);
+      transition:transform .06s ease, box-shadow .12s ease, background .12s ease;
+    }
+    button:hover{transform:translateY(-3px);box-shadow:0 18px 30px rgba(0,0,0,0.6)}
+    button:active{transform:translateY(0)}
+
+    .op{background:linear-gradient(180deg,#2b2f33,#222528);color:var(--accent)}
+    .op[data-op="="]{background:linear-gradient(180deg,#16202a,#0f1518);color:#dbe9f2;box-shadow:0 10px 28px rgba(34,70,98,0.35)}
+    .danger{background:linear-gradient(180deg,#2a0f12,#1b0b0d);color:#ffdfe4}
+    .wide{grid-column:span 2}
+
+    .footer{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 12px;color:var(--muted);font-size:13px}
+    .kbd{background:var(--glass);padding:6px 8px;border-radius:var(--kbd-radius);border:1px solid rgba(255,255,255,0.02)}
+
+    @media (max-width:420px){
+      .logo{width:40px;height:40px}
+      .title{font-size:14px}
+      .result{font-size:28px}
+    }
+
+    .history-log{max-height:120px;overflow-y:auto;font-size:13px;color:var(--muted);padding:6px 14px;border-top:1px solid rgba(255,255,255,0.05);display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="calc" aria-label="Aman's Calculator">
+      <header class="header">
+        <div class="brand">
+          <div class="logo">A</div>
+          <div>
+            <div class="title">Aman's</div>
+            <div class="subtitle">Calculator</div>
+          </div>
+        </div>
+        <div>
+          <button id="toggleHistory" class="toggle-btn">📜 History</button>
+          <button id="toggleMode" class="toggle-btn">🌙</button>
+        </div>
+      </header>
+
+      <div class="display">
+        <div id="history" class="history" aria-live="polite"></div>
+        <div id="result" class="result" aria-live="polite">0</div>
+      </div>
+
+      <div class="keys" role="group" aria-label="Calculator keypad">
+        <button class="danger" data-action="clear">C</button>
+        <button data-action="backspace">⌫</button>
+        <button data-action="percent">%</button>
+        <button class="op" data-op="/">÷</button>
+
+        <button data-num>7</button>
+        <button data-num>8</button>
+        <button data-num>9</button>
+        <button class="op" data-op="*">×</button>
+
+        <button data-num>4</button>
+        <button data-num>5</button>
+        <button data-num>6</button>
+        <button class="op" data-op="-">−</button>
+
+        <button data-num>1</button>
+        <button data-num>2</button>
+        <button data-num>3</button>
+        <button class="op" data-op="+">+</button>
+
+        <button data-action="sign">±</button>
+        <button data-num>0</button>
+        <button data-action="dot">.</button>
+        <button class="op" data-op="=">=</button>
+      </div>
+
+      <div id="historyLog" class="history-log"></div>
+
+      <div class="footer">
+        <div class="kbd">⌨️ 0‑9 . + − × ÷ Enter Backspace</div>
+        <div style="opacity:.9">Day/Night Mode Available</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const resultEl = document.getElementById('result');
+    const historyEl = document.getElementById('history');
+    const historyLog = document.getElementById('historyLog');
+    const toggleBtn = document.getElementById('toggleMode');
+    const toggleHistoryBtn = document.getElementById('toggleHistory');
+
+    let a = null, b = null, op = null, justEvaluated = false;
+
+    const formatNumber = (n) => {
+      if (!isFinite(n)) return 'Error';
+      return Number.parseFloat(Number(n).toPrecision(12)).toString();
+    };
+
+    const show = () => {
+      resultEl.textContent = b ?? (a !== null ? formatNumber(a) : '0');
+      const opSymbol = op === '*' ? '×' : op === '/' ? '÷' : op ?? '';
+      historyEl.textContent = `${a !== null ? formatNumber(a) : ''} ${opSymbol} ${b ?? ''}`.trim();
+    };
+
+    const logHistory = (entry) => {
+      const div = document.createElement('div');
+      div.textContent = entry;
+      historyLog.prepend(div);
+    };
+
+    const inputDigit = (d) => {
+      if (justEvaluated) { a = null; op = null; justEvaluated = false; }
+      b = (b === null || b === '0') ? String(d) : String(b) + d;
+      show();
+    };
+
+    const inputDot = () => {
+      if (justEvaluated) { a = null; op = null; b = '0'; justEvaluated = false; }
+      if (b === null) b = '0';
+      if (!String(b).includes('.')) b = String(b) + '.';
+      show();
+    };
+
+    const toggleSign = () => { if (b !== null) b = String(Number(b) * -1); else if (a !== null) a = Number(a) * -1; show(); };
+    const percent = () => { if (b !== null) b = String(Number(b) / 100); else if (a !== null) a = Number(a) / 100; show(); };
+    const clearAll = () => { a = null; b = null; op = null; justEvaluated = false; show(); };
+    const backspace = () => { if (b !== null) { b = String(b).slice(0, -1) || null; show(); } };
+
+    const compute = () => {
+      const x = Number(a), y = Number(b);
+      let out;
+      switch (op) {
+        case '+': out = x + y; break;
+        case '-': out = x - y; break;
+        case '*': out = x * y; break;
+        case '/': out = y === 0 ? Infinity : x / y; break;
+        default: return;
+      }
+      const expression = `${formatNumber(x)} ${op} ${formatNumber(y)} = ${formatNumber(out)}`;
+      logHistory(expression);
+      a = out; b = null; op = null; justEvaluated = true; show();
+    };
+
+    const setOp = (nextOp) => {
+      if (b === null && a === null) return;
+      if (a === null && b !== null) { a = Number(b); b = null; }
+      else if (a !== null && b !== null) { compute(); }
+      op = nextOp; justEvaluated = false; show();
+    };
+
+    document.querySelectorAll('[data-num]').forEach(btn => btn.addEventListener('click', () => inputDigit(btn.textContent.trim())));
+    document.querySelector('[data-action="dot"]').addEventListener('click', inputDot);
+    document.querySelector('[data-action="sign"]').addEventListener('click', toggleSign);
+    document.querySelector('[data-action="percent"]').addEventListener('click', percent);
+    document.querySelector('[data-action="clear"]').addEventListener('click', clearAll);
+    document.querySelector('[data-action="backspace"]').addEventListener('click', backspace);
+    document.querySelectorAll('.op').forEach(btn => btn.addEventListener('click', () => { const k = btn.dataset.op; if (k === '=') { if (a !== null && b !== null && op) compute(); } else setOp(k); }));
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (/^[0-9]$/.test(k)) { inputDigit(k); return; }
+      if (k === '.') { inputDot(); return; }
+      if (k === 'Enter' || k === '=') { if (a !== null && b !== null && op) compute(); return; }
+      if (k === 'Backspace') { backspace(); return; }
+      if (k === 'Escape' || k.toLowerCase() === 'c') { clearAll(); return; }
+      if (k === '%') { percent(); return; }
+      if (k === '+' || k === '-' || k === '*' || k === '/') { setOp(k); return; }
+      if (k.toLowerCase() === 'x') setOp('*');
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      toggleBtn.textContent = document.body.classList.contains('light') ? '🌞' : '🌙';
+    });
+
+    toggleHistoryBtn.addEventListener('click', () => {
+      historyLog.style.display = historyLog.style.display === 'none' || historyLog.style.display === '' ? 'block' : 'none';
+    });
+
+    show();
+  </script>
+</body>
+</html>
